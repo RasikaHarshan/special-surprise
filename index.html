@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <title>Birthday Magic for My Princess</title>
+    <style>
+        body {
+            margin: 0;
+            background: #000; 
+            color: #ff007f;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            text-align: center;
+            position: relative;
+        }
+
+        /* Countdown - උඩ සිට වැටෙන Animation එක */
+        #countdown {
+            position: absolute;
+            font-size: 180px;
+            font-weight: bold;
+            color: #ff007f;
+            text-shadow: 0 0 20px #ff007f;
+            z-index: 200;
+            top: -200px; /* මුලින් ස්ක්‍රීන් එකෙන් උඩ තියෙන්නේ */
+            animation: dropIn 1s ease-in-out forwards;
+        }
+
+        @keyframes dropIn {
+            0% { top: -200px; opacity: 0; transform: scale(0.5); }
+            50% { top: 50%; transform: translateY(-50%) scale(1.2); opacity: 1; }
+            100% { top: 50%; transform: translateY(-50%) scale(1); opacity: 1; }
+        }
+
+        /* මැකී යාමේ Animation එක */
+        .fade-out {
+            animation: fadeOut 0.5s forwards !important;
+        }
+        @keyframes fadeOut {
+            to { opacity: 0; transform: translateY(100px) scale(0.5); }
+        }
+
+        /* හදවත් වැස්ස */
+        .falling-heart {
+            position: absolute;
+            top: -50px;
+            font-size: 20px;
+            color: #ff4081;
+            user-select: none;
+            pointer-events: none;
+            animation: fall linear forwards;
+            z-index: 50;
+        }
+        @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+
+        #final-view {
+            display: none;
+            position: relative;
+            width: 100%; height: 100%;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        #message {
+            position: absolute;
+            z-index: 150;
+            width: 320px;
+        }
+
+        .heart-icon {
+            font-size: 80px;
+            color: #ff007f;
+            text-shadow: 0 0 30px #ff007f;
+            animation: beat 0.8s infinite;
+        }
+
+        #magic-btn {
+            margin-top: 20px;
+            padding: 10px 25px;
+            font-size: 18px;
+            background: #ff007f;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 0 15px #ff007f;
+            transition: 0.3s;
+            z-index: 160;
+        }
+
+        #heart-gallery { position: absolute; width: 100%; height: 100%; z-index: 100; }
+        .gallery-heart {
+            position: absolute;
+            font-size: 30px; 
+            color: #ff69b4; 
+            opacity: 0;
+            animation: heartAppear 1s ease-out forwards;
+        }
+
+        @keyframes beat { 0%, 40%, 100% { transform: scale(1); } 20% { transform: scale(1.3); } }
+        @keyframes heartAppear { to { opacity: 1; transform: scale(1); } }
+
+        .confetti {
+            position: absolute;
+            width: 10px; height: 10px;
+            z-index: 200;
+            animation: confettiFall 3s linear forwards;
+        }
+        @keyframes confettiFall { to { transform: translateY(100vh) rotate(720deg); } }
+    </style>
+</head>
+<body>
+
+    <div id="countdown">3</div>
+
+    <div id="final-view">
+        <div id="message">
+            <div id="content-to-change">
+                <div class="heart-icon">❤️</div>
+                <h2 style="font-size: 30px; margin: 0; color: #ff007f;">HAPPY BIRTHDAY</h2>
+                <div style="font-size: 35px; color: white; margin-top: 10px;">To My Princess</div>
+            </div>
+            <button id="magic-btn" onclick="showMagic()">Click Me ✨</button>
+        </div>
+        <div id="heart-gallery"></div>
+    </div>
+
+    <script>
+        let count = 3;
+        const countdownElement = document.getElementById('countdown');
+        const finalView = document.getElementById('final-view');
+
+        function createFallingHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('falling-heart');
+            heart.innerHTML = '💗';
+            heart.style.left = Math.random() * 100 + "vw";
+            heart.style.animationDuration = Math.random() * 2 + 3 + "s";
+            document.body.appendChild(heart);
+            setTimeout(() => heart.remove(), 5000);
+        }
+
+        setInterval(createFallingHeart, 150);
+
+        // Countdown Logic එක වෙනස් කළා
+        const timer = setInterval(() => {
+            // පරණ අංකය අයින් කරන්න Animation එකක් දාමු
+            countdownElement.classList.add('fade-out');
+
+            setTimeout(() => {
+                count--;
+                if (count > 0) {
+                    countdownElement.innerText = count;
+                    countdownElement.classList.remove('fade-out');
+                } else {
+                    clearInterval(timer);
+                    countdownElement.style.display = 'none';
+                    finalView.style.display = 'flex';
+                    document.body.style.background = "#1a000d"; 
+                    createHeartShape(); 
+                }
+            }, 500); // තත්පර බාගයකින් පස්සේ අංකය මාරු වෙනවා
+        }, 1500);
+
+        function createHeartShape() {
+            const numHearts = 50; 
+            const centerX = window.innerWidth / 2;
+            const centerY = window.innerHeight / 2;
+            for (let i = 0; i < numHearts; i++) {
+                const t = (i / numHearts) * 2 * Math.PI;
+                const x = 16 * Math.pow(Math.sin(t), 3);
+                const y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+                const scale = 22; 
+                const heart = document.createElement('div');
+                heart.innerHTML = '💖'; 
+                heart.className = 'gallery-heart';
+                heart.style.left = `${centerX + x * scale - 15}px`;
+                heart.style.top = `${centerY + y * scale - 15}px`;
+                heart.style.animationDelay = `${i * 0.05}s`;
+                document.getElementById('heart-gallery').appendChild(heart);
+            }
+        }
+
+        function showMagic() {
+            const content = document.getElementById('content-to-change');
+            content.innerHTML = `
+                <div class="heart-icon">💖</div>
+                <h2 style="font-size: 35px; color: #fff;">I LOVE YOU</h2>
+                <div style="font-size: 25px; color: #ffb6c1;">SO MUCH!</div>
+                <p style="color: white; font-style: italic;">You are my everything.</p>
+            `;
+            document.getElementById('magic-btn').style.display = 'none';
+            for(let i=0; i<100; i++) {
+                setTimeout(createConfetti, i * 20);
+            }
+        }
+
+        function createConfetti() {
+            const colors = ['#ff007f', '#ffb6c1', '#ffffff', '#ff69b4', '#ffd700'];
+            const conf = document.createElement('div');
+            conf.className = 'confetti';
+            conf.style.left = Math.random() * 100 + "vw";
+            conf.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+            conf.style.animationDuration = (Math.random() * 2 + 1) + "s";
+            document.body.appendChild(conf);
+            setTimeout(() => conf.remove(), 3000);
+        }
+    </script>
+</body>
+</html>
